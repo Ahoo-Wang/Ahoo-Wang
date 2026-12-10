@@ -314,7 +314,7 @@ dt,
 .bits {
   --sign: var(--line-strong);
   --timestamp: var(--accent);
-  --machineId: var(--signal);
+  --node: var(--signal);
   --sequence: color-mix(in srgb, var(--ink) 70%, var(--bg));
 }
 .bit-row {
@@ -339,8 +339,8 @@ dt,
   --c: var(--timestamp);
   --n: 41;
 }
-.bit-machineId {
-  --c: var(--machineId);
+.bit-node {
+  --c: var(--node);
   --n: 10;
 }
 .bit-sequence {

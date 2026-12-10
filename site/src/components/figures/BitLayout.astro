@@ -1,5 +1,5 @@
 ---
-// CosId's case: the 64-bit Snowflake layout, each field sized by its bit count.
+// CosId's case: the default Snowflake layout (SNOWFLAKE_MS), each field sized by its bit count.
 import { copy, t, type Locale } from "../../content";
 
 interface Props {
@@ -10,7 +10,7 @@ const f = copy.figures.bits;
 const fields = [
   { name: "sign", bits: 1, note: "0" },
   { name: "timestamp", bits: 41, note: t(f.timestamp, locale) },
-  { name: "machineId", bits: 10, note: t(f.machine, locale) },
+  { name: "node", bits: 10, note: t(f.node, locale) },
   { name: "sequence", bits: 12, note: t(f.sequence, locale) },
 ];
 ---

@@ -29,7 +29,7 @@ const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", 
 function svg(locale) {
   const sans = locale === "zh" ? "Hiragino Sans GB, Helvetica Neue" : "Helvetica Neue";
   const mono = "SF Mono, Menlo";
-  const nodes = ["Command", "Aggregate", "Event Store", "Projection"];
+  const nodes = ["Command", "Aggregate", "Log", "Projection"];
   const nodeW = 196;
   const gap = (1040 - nodes.length * nodeW) / (nodes.length - 1);
   const x = (i) => 80 + i * (nodeW + gap);

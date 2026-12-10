@@ -1,5 +1,6 @@
 ---
-// The hero visual: Wow's write path, drawn as a live system diagram.
+// The hero visual: Wow's write path, drawn as a live system diagram. The log is
+// the bus: projections, sagas and snapshots all follow it.
 // Pure SVG + CSS — readable by screen readers and crawlers through <title>/<desc>,
 // and the data packets stop moving under prefers-reduced-motion.
 import { copy, t, type Locale } from "../content";
@@ -31,11 +32,11 @@ const wide: Layout = {
   height: 340,
   w: 136,
   nodes: [
-    node(84, 40, "Command", "CommandGateway"),
+    node(84, 40, "Command", "HTTP route"),
     node(280, 40, "Aggregate", "onCommand()", true),
-    node(476, 40, "Event Store", "append()"),
-    node(84, 236, "Projection", "read model"),
-    node(280, 236, "Saga", "@StatelessSaga"),
+    node(476, 40, "Log", "append()"),
+    node(84, 236, "Projection", "@Projection"),
+    node(280, 236, "Saga", "@Saga"),
     node(476, 236, "Snapshot", "SnapshotStore"),
   ],
   flows: [
@@ -48,7 +49,7 @@ const wide: Layout = {
   labels: [
     { x: 182, y: 56, text: "send" },
     { x: 378, y: 56, text: "event" },
-    { x: 280, y: 158, text: "event bus" },
+    { x: 280, y: 158, text: "the log is the bus" },
   ],
   spec: 322,
 };
@@ -59,11 +60,11 @@ const narrow: Layout = {
   height: 400,
   w: 104,
   nodes: [
-    node(62, 24, "Command", "CommandGateway"),
+    node(62, 24, "Command", "HTTP route"),
     node(250, 24, "Aggregate", "onCommand()", true),
-    node(250, 128, "Event Store", "append()"),
-    node(62, 266, "Projection", "read model"),
-    node(180, 266, "Saga", "@StatelessSaga"),
+    node(250, 128, "Log", "append()"),
+    node(62, 266, "Projection", "@Projection"),
+    node(180, 266, "Saga", "@Saga"),
     node(298, 266, "Snapshot", "SnapshotStore"),
   ],
   flows: [
@@ -76,7 +77,7 @@ const narrow: Layout = {
   labels: [
     { x: 156, y: 42, text: "send" },
     { x: 278, y: 106, text: "event" },
-    { x: 140, y: 216, text: "event bus" },
+    { x: 140, y: 216, text: "the log is the bus" },
   ],
   spec: 378,
 };
@@ -113,7 +114,7 @@ const layouts = [wide, narrow];
           </g>
         ))}
         <text class="spec" x={l.width / 2} y={l.spec} text-anchor="middle">
-          given → whenCommand → expectEventType
+          given → whenCommand → expectEvents
         </text>
       </svg>
     ))

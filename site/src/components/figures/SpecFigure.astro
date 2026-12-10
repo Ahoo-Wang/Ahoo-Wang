@@ -1,5 +1,5 @@
 ---
-// Wow's case: the Given → When → Expect DSL, quoted verbatim from the repo.
+// Wow's case: the aggregate spec DSL, quoted verbatim from the repo.
 import { Code } from "astro:components";
 import { copy, t, type Locale } from "../../content";
 
@@ -8,27 +8,20 @@ interface Props {
 }
 const { locale } = Astro.props;
 
-// Lines 29–43 of example/example-domain/.../cart/CartSpec.kt.
-const source = `class CartSpec : AggregateSpec<Cart, CartState>(
-    {
-        on {
-            val ownerId = generateGlobalId()
-            val addCartItem = AddCartItem(
-                productId = "productId",
-                quantity = 1,
-            )
-            givenOwnerId(ownerId)
-            whenCommand(addCartItem) {
-                expectNoError()
-                expectEventType(CartItemAdded::class)
-                expectState {
-                    items.assert().hasSize(1)
-                }
-                // …`;
+// Lines 41–49 of examples/quickstart/.../AccountSpec.kt (region "withdraw"), dedented.
+const source = `@Test
+fun \`a withdrawal the balance does not cover is rejected\`() = aggregateSpec(model, id = "alice") {
+    given(AccountOpened("Alice"), Deposited(100))
+    whenCommand(Withdraw(150)) { expectRejected(Account.Rejections.INSUFFICIENT_BALANCE) }
+    whenCommand(Withdraw(30)) {
+        expectEvents(Withdrawn(30))
+        expectState { balance.assert().isEqualTo(70) }
+    }
+}`;
 ---
 
 <figure class="figure code-figure">
-  <div class="figure-bar"><span>CartSpec.kt</span><span>kotlin</span></div>
+  <div class="figure-bar"><span>AccountSpec.kt</span><span>kotlin</span></div>
   <Code code={source} lang="kotlin" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} wrap={false} />
   <figcaption><a href={copy.figures.spec.href}>{t(copy.figures.spec.caption, locale)}</a></figcaption>
 </figure>

@@ -6,10 +6,11 @@ import Icon from "./Icon.astro";
 import WritePath from "./WritePath.astro";
 import BitLayout from "./figures/BitLayout.astro";
 import LocalView from "./figures/LocalView.astro";
+import PolicyPipeline from "./figures/PolicyPipeline.astro";
 import SlotLease from "./figures/SlotLease.astro";
 import SpecFigure from "./figures/SpecFigure.astro";
 import { allProjects, caseStudies, copy, findProject, person, projectGroups, seo, t, type Locale, type Text } from "../content";
-import { compact, isActive, loadStats, NOTABLE_STARS } from "../github";
+import { compact, isActive, loadStats, NOTABLE_STARS, type RepoStats } from "../github";
 import { withBase } from "../paths";
 
 interface Props {
@@ -20,20 +21,23 @@ const tr = (text: Text) => t(text, locale);
 const pad = (n: number) => String(n).padStart(2, "0");
 const kicker = (n: number, label: Text) => `${pad(n)} / ${tr(label)}`;
 const repoPath = (url: string) => url.replace("https://", "");
-const figures = { spec: SpecFigure, lease: SlotLease, bits: BitLayout, view: LocalView };
+const figures = { spec: SpecFigure, lease: SlotLease, bits: BitLayout, view: LocalView, policy: PolicyPipeline };
 const month = (iso: string) => iso.slice(0, 7);
+
+type RepoRelease = { tag: string; prerelease: boolean; url: string };
+type RepoStatsWithRelease = RepoStats & { release?: RepoRelease };
+const releaseOf = (repo: RepoStatsWithRelease | undefined): RepoRelease | undefined => repo?.release;
 
 const stats = await loadStats();
 const stars = [...stats.values()].reduce((total, s) => total + s.stars, 0);
 const active = [...stats.values()].filter((s) => isActive(s)).length;
-// Only claim totals when every repository reported; a partial sum would understate.
 const complete = stats.size === allProjects.length;
 const totals = [
   { value: String(allProjects.length), label: copy.stats.projects },
-  ...(complete
+  ...(stats.size > 0
     ? [
-        { value: compact(stars), label: copy.stats.stars },
-        { value: `${active}/${allProjects.length}`, label: copy.stats.active },
+        { value: complete ? compact(stars) : `${compact(stars)}+`, label: copy.stats.stars },
+        { value: `${active}/${stats.size}`, label: copy.stats.active },
       ]
     : []),
 ];
@@ -73,6 +77,7 @@ const projectList = {
         <p class="actions">
           <a class="button primary" href={`mailto:${person.email}`}><Icon name="envelope" />{tr(copy.intro.email)}</a>
           <a class="button" href={person.github} rel="me"><Icon name="github" />GitHub</a>
+          <a class="button" href={person.skills}>{tr(copy.intro.skills)}<Icon name="arrow-up-right" size={16} /></a>
         </p>
       </div>
       <WritePath locale={locale} />
@@ -100,17 +105,28 @@ const projectList = {
         caseStudies.map((study, i) => {
           const project = findProject(study.project);
           const repo = stats.get(project.repo);
+          const release = !project.hideRelease ? releaseOf(repo) : undefined;
           return (
             <li>
               <article class="case" aria-labelledby={`case-${i}`}>
                 <p class="case-bar">
                   <span class="num">{pad(i + 1)}</span>
                   <a href={project.repo}>{repoPath(project.repo)}</a>
+                  {release && (
+                    <a class:list={["release", { "release-pre": release.prerelease }]} href={release.url}>{release.tag}</a>
+                  )}
                   {repo && repo.stars >= NOTABLE_STARS && <span class="stars" title={tr(copy.stats.stars)}>★ {compact(repo.stars)}</span>}
                 </p>
                 <div class="case-head">
                   <h3 id={`case-${i}`}>{project.name}</h3>
                   <p class="case-headline">{tr(study.headline)}</p>
+                  {study.award && (
+                    <p class="award-wrap">
+                      <a class="award" href={study.award.href}>
+                        {tr(study.award.label)}<Icon name="arrow-up-right" size={13} />
+                      </a>
+                    </p>
+                  )}
                   <p class="links">
                     <a href={project.repo}>{tr(copy.work.source)}<Icon name="arrow-up-right" size={14} /></a>
                     {project.docs && (
@@ -125,7 +141,7 @@ const projectList = {
                 <div class="case-main">
                 {study.metrics && (
                   <>
-                    <dl class="metrics" aria-label={tr(copy.work.benchmark)}>
+                    <dl class:list={["metrics", { "metrics-4": study.metrics.items.length === 4 }]} aria-label={tr(copy.work.benchmark)}>
                       {study.metrics.items.map((m) => (
                         <div><dt>{tr(m.label)}</dt><dd>{m.value}</dd></div>
                       ))}
@@ -187,9 +203,15 @@ const projectList = {
             <ul>
               {group.projects.map((project) => {
                 const repo = stats.get(project.repo);
+                const release = !project.hideRelease ? releaseOf(repo) : undefined;
                 return (
                   <li class="project">
-                    <a class="project-name" href={project.docs ?? project.repo}>{project.name}</a>
+                    <div class="project-head">
+                      <a class="project-name" href={project.docs ?? project.repo}>{project.name}</a>
+                      {release && (
+                        <a class:list={["release", { "release-pre": release.prerelease }]} href={release.url}>{release.tag}</a>
+                      )}
+                    </div>
                     <p>{tr(project.summary)}</p>
                     {repo && (
                       <p class="project-meta">

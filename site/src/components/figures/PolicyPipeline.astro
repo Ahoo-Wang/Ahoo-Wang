@@ -1,0 +1,78 @@
+---
+// CoSec's case: schema: 2 policy documents are validated, simulated and
+// shadow-tested in the Control Plane, compiled into immutable snapshots
+// (Redis + L1), and evaluated deny-first & fail-closed by a typed AST engine.
+import { copy, t, type Locale } from "../../content";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const f = copy.figures.policy;
+
+const outcomes = [
+  { x: 12, label: "Allow", sub: "pass", allow: true },
+  { x: 78, label: "403", sub: "deny", allow: false },
+  { x: 144, label: "429", sub: "limit", allow: false },
+  { x: 210, label: "503", sub: "closed", allow: false },
+];
+const W = 58;
+const H = 42;
+---
+
+<figure class="figure policy-pipeline" aria-labelledby="policy-title">
+  <div class="figure-bar"><span id="policy-title">{t(f.title, locale)}</span><span>schema: 2</span></div>
+  <svg viewBox="0 0 280 288" role="img" aria-labelledby="policy-svg-title policy-svg-desc">
+    <title id="policy-svg-title">{t(f.title, locale)}</title>
+    <desc id="policy-svg-desc">{t(f.description, locale)}</desc>
+
+    <g class="node">
+      <rect x="12" y="10" width="256" height="46" rx="10" />
+      <text class="node-label" x="140" y="30" text-anchor="middle">Control Plane</text>
+      <text class="node-sub" x="140" y="47" text-anchor="middle">schema: 2 · simulate · shadow</text>
+    </g>
+
+    <path class="wire" d="M140 56 V82" />
+    <path class="packet" d="M140 56 V82" pathLength="100" />
+    <text class="wire-label" x="148" y="72">compile &amp; publish</text>
+
+    <g class="node">
+      <rect x="12" y="82" width="256" height="46" rx="10" />
+      <text class="node-label" x="140" y="102" text-anchor="middle">Immutable Snapshot</text>
+      <text class="node-sub" x="140" y="119" text-anchor="middle">Redis + L1 · zero runtime parse</text>
+    </g>
+
+    <path class="wire" d="M140 128 V156" />
+    <path class="packet fast" d="M140 128 V156" pathLength="100" />
+    <text class="wire-label hot-label" x="148" y="146">hot path · &lt; 2 µs</text>
+
+    <g class="node hot">
+      <rect x="12" y="156" width="256" height="50" rx="10" />
+      <text class="node-label" x="140" y="177" text-anchor="middle">Typed AST Engine</text>
+      <text class="node-sub" x="140" y="195" text-anchor="middle">deny-first · fail-closed · 0 I/O</text>
+    </g>
+
+    <path class="wire" d="M140 206 V222 M41 222 H239 M41 222 V236 M107 222 V236 M173 222 V236 M239 222 V236" />
+    <path class="packet" d="M140 206 V222 H41 V236" pathLength="100" style="animation-delay:0.4s" />
+    <path class="packet fast" d="M140 206 V222 H107 V236" pathLength="100" style="animation-delay:1.1s" />
+
+    {
+      outcomes.map((o) => (
+        <g class:list={["node", { allow: o.allow }]} transform={`translate(${o.x} 236)`}>
+          <rect width={W} height={H} rx="8" />
+          <text class="node-label" x={W / 2} y="20" text-anchor="middle">{o.label}</text>
+          <text class="node-sub" x={W / 2} y="34" text-anchor="middle">{o.sub}</text>
+        </g>
+      ))
+    }
+  </svg>
+</figure>
+
+<style>
+  .allow rect {
+    stroke: var(--signal);
+  }
+  .allow .node-label {
+    fill: var(--signal);
+  }
+</style>

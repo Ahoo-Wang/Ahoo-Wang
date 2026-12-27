@@ -22,7 +22,7 @@ const meta = localeMeta[locale];
 const site = Astro.site!.origin;
 const home = getRelativeLocaleUrl(locale);
 const canonical = getAbsoluteLocaleUrl(locale);
-const image = new URL(ogImage(locale), site).href;
+const image = new URL(withBase(ogImage(locale)), site).href;
 
 const graph = {
   "@context": "https://schema.org",
@@ -33,7 +33,7 @@ const graph = {
       name: person.name,
       alternateName: person.handle,
       url: `${site}/`,
-      image: new URL(person.portrait, site).href,
+      image: new URL(withBase(person.portrait), site).href,
       email: `mailto:${person.email}`,
       jobTitle: t(person.role, locale),
       sameAs: [person.github],

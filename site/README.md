@@ -11,7 +11,9 @@ Personal site of Ahoo Wang, built with [Astro](https://astro.build) and deployed
 ```bash
 npm install
 npm run dev      # http://localhost:4321
+npm run check    # type & Astro template checks
 npm run build    # → dist/
+npm run og       # regenerate public/images/og-*.png (macOS)
 ```
 
 The pages ship no JavaScript.

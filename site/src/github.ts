@@ -1,30 +1,91 @@
-// Repository stats, fetched once per build. GitHub is a build-time dependency
-// only: if it is unreachable the site still builds, just without numbers.
+// Repository stats and latest releases, fetched once per build. GitHub is a
+// build-time dependency only: if it is unreachable the site still builds,
+// just without numbers.
 import { allProjects } from "./content";
 
-export type RepoStats = { stars: number; forks: number; pushedAt: string };
+export type RepoRelease = { tag: string; prerelease: boolean; url: string };
+export type RepoStats = { stars: number; forks: number; pushedAt: string; release?: RepoRelease };
+
+type GitHubRepo = {
+  stargazers_count: number;
+  forks_count: number;
+  pushed_at: string;
+};
+
+type GitHubRelease = {
+  tag_name?: string;
+  prerelease?: boolean;
+  draft?: boolean;
+  html_url?: string;
+};
 
 const repoPath = (url: string) => new URL(url).pathname.slice(1);
 
-async function fetchRepo(path: string, attempts = 3): Promise<[string, RepoStats] | null> {
-  const headers: Record<string, string> = { Accept: "application/vnd.github+json", "User-Agent": "i.ahoo.me-build" };
+function githubHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "i.ahoo.me-build",
+  };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  return headers;
+}
+
+async function fetchJson<T>(url: string, label: string, attempts = 3): Promise<T | null> {
+  const headers = githubHeaders();
   for (let attempt = 1; ; attempt++) {
     try {
-      const response = await fetch(`https://api.github.com/repos/${path}`, { headers, signal: AbortSignal.timeout(8000) });
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const repo = await response.json();
-      return [path, { stars: repo.stargazers_count, forks: repo.forks_count, pushedAt: repo.pushed_at }];
+      return (await response.json()) as T;
     } catch (error) {
       // 4xx won't fix itself; network errors and 5xx get another try.
-      const status = Number(/HTTP (\d+)/.exec((error as Error).message)?.[1]);
+      const message = error instanceof Error ? error.message : String(error);
+      const status = Number(/HTTP (\d+)/.exec(message)?.[1]);
       if (attempt >= attempts || (status >= 400 && status < 500)) {
-        console.warn(`[github] ${path}: ${(error as Error).message} — stats omitted`);
+        console.warn(`[github] ${label}: ${message}`);
         return null;
       }
       await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
     }
   }
+}
+
+async function fetchRelease(path: string, attempts = 3): Promise<RepoRelease | undefined> {
+  const releases = await fetchJson<GitHubRelease[]>(
+    `https://api.github.com/repos/${path}/releases?per_page=5`,
+    `${path} releases — omitted`,
+    attempts,
+  );
+  if (!Array.isArray(releases)) return undefined;
+  const latest = releases.find(
+    (r): r is GitHubRelease & { tag_name: string; html_url: string } =>
+      !r.draft &&
+      typeof r.tag_name === "string" &&
+      r.tag_name.length > 0 &&
+      typeof r.html_url === "string" &&
+      r.html_url.length > 0,
+  );
+  if (!latest) return undefined;
+  return {
+    tag: latest.tag_name,
+    prerelease: Boolean(latest.prerelease),
+    url: latest.html_url,
+  };
+}
+
+async function fetchRepo(path: string, attempts = 3): Promise<[string, RepoStats] | null> {
+  const [repo, release] = await Promise.all([
+    fetchJson<GitHubRepo>(`https://api.github.com/repos/${path}`, `${path} — stats omitted`, attempts),
+    fetchRelease(path, attempts),
+  ]);
+  if (!repo) return null;
+  const stats: RepoStats = {
+    stars: repo.stargazers_count,
+    forks: repo.forks_count,
+    pushedAt: repo.pushed_at,
+    ...(release ? { release } : {}),
+  };
+  return [path, stats];
 }
 
 let cache: Promise<Map<string, RepoStats>> | undefined;

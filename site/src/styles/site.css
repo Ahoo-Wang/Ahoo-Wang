@@ -681,8 +681,9 @@ h1 {
 .case-bar {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 4px 14px;
   margin-inline: calc(-1 * clamp(22px, 4vw, 44px));
   padding: 0 clamp(22px, 4vw, 44px);
   min-height: 48px;
@@ -696,6 +697,36 @@ h1 {
   min-height: 44px;
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+.release {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--signal) 42%, transparent);
+  border-radius: 999px;
+  font: 500 11px/1.6 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--signal);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+.release:hover {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+.release-pre {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+.release-pre:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.case-bar .release {
+  min-height: 0;
 }
 .stars {
   margin-left: auto;
@@ -711,6 +742,29 @@ h1 {
   margin-top: 12px;
   font-size: 19px;
   line-height: 1.45;
+}
+.award-wrap {
+  margin-top: 14px;
+}
+.award {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font: 500 12px/1.6 var(--mono);
+  color: var(--accent);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.award:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
 }
 .case-head .links {
   margin-top: 10px;
@@ -751,6 +805,9 @@ dd {
   border-radius: 12px;
   background: var(--line);
   overflow: hidden;
+}
+.metrics.metrics-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .metrics div {
   display: flex;
@@ -852,6 +909,13 @@ dd {
 }
 .project:hover::before {
   opacity: 1;
+}
+.project-head {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
 }
 .project-name {
   font-size: 18.5px;
@@ -965,6 +1029,7 @@ dd {
     grid-template-columns: 1fr;
   }
   .metrics,
+  .metrics.metrics-4,
   .bit-legend {
     grid-template-columns: 1fr;
   }

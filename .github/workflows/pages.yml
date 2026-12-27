@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ["site/**", ".github/workflows/pages.yml"]
   schedule:
-    - cron: "17 3 * * *" # daily, to refresh GitHub star counts
+    - cron: "17 3 * * *" # daily, to refresh GitHub stats and releases
   workflow_dispatch:
 
 permissions:
@@ -33,11 +33,12 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
       - run: npm ci
+      - run: npm run check
       - run: npm run build
         env:
           # "" for a custom domain, "/<repo>" for a github.io project page.
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site/dist

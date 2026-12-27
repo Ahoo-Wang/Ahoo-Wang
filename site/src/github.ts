@@ -17,6 +17,25 @@ type GitHubRelease = {
   prerelease?: boolean;
   draft?: boolean;
   html_url?: string;
+  published_at?: string;
+  created_at?: string;
+};
+
+type ValidRelease = GitHubRelease & { tag_name: string; html_url: string };
+
+const isValidRelease = (r: GitHubRelease): r is ValidRelease =>
+  !r.draft &&
+  typeof r.tag_name === "string" &&
+  r.tag_name.length > 0 &&
+  typeof r.html_url === "string" &&
+  r.html_url.length > 0;
+
+/** A prerelease older than this yields to a stable release when one exists. */
+export const STALE_PRERELEASE_DAYS = 180;
+const isStalePrerelease = (r: ValidRelease, now = Date.now()): boolean => {
+  if (!r.prerelease) return false;
+  const timestamp = Date.parse(r.published_at ?? r.created_at ?? "");
+  return Number.isFinite(timestamp) && now - timestamp > STALE_PRERELEASE_DAYS * 24 * 60 * 60 * 1000;
 };
 
 const repoPath = (url: string) => new URL(url).pathname.slice(1);
@@ -57,19 +76,14 @@ async function fetchRelease(path: string, attempts = 3): Promise<RepoRelease | u
     attempts,
   );
   if (!Array.isArray(releases)) return undefined;
-  const latest = releases.find(
-    (r): r is GitHubRelease & { tag_name: string; html_url: string } =>
-      !r.draft &&
-      typeof r.tag_name === "string" &&
-      r.tag_name.length > 0 &&
-      typeof r.html_url === "string" &&
-      r.html_url.length > 0,
-  );
-  if (!latest) return undefined;
+  const valid = releases.filter(isValidRelease);
+  const newest = valid[0];
+  if (!newest) return undefined;
+  const chosen = isStalePrerelease(newest) ? (valid.find((r) => !r.prerelease) ?? newest) : newest;
   return {
-    tag: latest.tag_name,
-    prerelease: Boolean(latest.prerelease),
-    url: latest.html_url,
+    tag: chosen.tag_name,
+    prerelease: Boolean(chosen.prerelease),
+    url: chosen.html_url,
   };
 }
 

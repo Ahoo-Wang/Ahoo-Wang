@@ -10,7 +10,7 @@ import PolicyPipeline from "./figures/PolicyPipeline.astro";
 import SlotLease from "./figures/SlotLease.astro";
 import SpecFigure from "./figures/SpecFigure.astro";
 import { allProjects, caseStudies, copy, findProject, person, projectGroups, seo, t, type Locale, type Text } from "../content";
-import { compact, isActive, loadStats, NOTABLE_STARS, type RepoStats } from "../github";
+import { compact, isActive, loadStats, NOTABLE_STARS } from "../github";
 import { withBase } from "../paths";
 
 interface Props {
@@ -23,10 +23,6 @@ const kicker = (n: number, label: Text) => `${pad(n)} / ${tr(label)}`;
 const repoPath = (url: string) => url.replace("https://", "");
 const figures = { spec: SpecFigure, lease: SlotLease, bits: BitLayout, view: LocalView, policy: PolicyPipeline };
 const month = (iso: string) => iso.slice(0, 7);
-
-type RepoRelease = { tag: string; prerelease: boolean; url: string };
-type RepoStatsWithRelease = RepoStats & { release?: RepoRelease };
-const releaseOf = (repo: RepoStatsWithRelease | undefined): RepoRelease | undefined => repo?.release;
 
 const stats = await loadStats();
 const stars = [...stats.values()].reduce((total, s) => total + s.stars, 0);
@@ -105,7 +101,7 @@ const projectList = {
         caseStudies.map((study, i) => {
           const project = findProject(study.project);
           const repo = stats.get(project.repo);
-          const release = !project.hideRelease ? releaseOf(repo) : undefined;
+          const release = !project.hideRelease ? repo?.release : undefined;
           return (
             <li>
               <article class="case" aria-labelledby={`case-${i}`}>
@@ -203,7 +199,7 @@ const projectList = {
             <ul>
               {group.projects.map((project) => {
                 const repo = stats.get(project.repo);
-                const release = !project.hideRelease ? releaseOf(repo) : undefined;
+                const release = !project.hideRelease ? repo?.release : undefined;
                 return (
                   <li class="project">
                     <div class="project-head">

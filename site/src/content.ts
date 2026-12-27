@@ -151,7 +151,7 @@ export const copy = {
       title: { en: "CoSec policy pipeline", zh: "CoSec 策略执行管道" },
       description: {
         en: "The Control Plane validates, simulates and shadow-tests schema: 2 policy documents, then compiles them into immutable snapshots in Redis and local L1 cache. On each request, a pure Kotlin typed AST engine evaluates the snapshot deny-first and fail-closed in under 2 microseconds, returning Allow, 403, 429 or 503.",
-        zh: "控制面对 schema: 2 策略文档进行校验、模拟与线上影子测试，编译为不可变快照写入 Redis 与本地 L1 缓存。每次请求到来时，纯 Kotlin 类型化 AST 引擎在 2 微秒内按拒绝优先、故障闭环求值，返回 Allow、403、429 或 503。",
+        zh: "控制面对 schema: 2 策略文档进行校验、模拟与线上影子测试，编译为不可变快照写入 Redis 与本地 L1 缓存。每次请求到来时，纯 Kotlin 类型化 AST 引擎在 2 微秒内按拒绝优先、故障关闭求值，返回 Allow、403、429 或 503。",
       },
     },
   },
@@ -555,11 +555,11 @@ export const caseStudies: CaseStudy[] = [
     },
     decision: {
       en: "CoSec 8 treats policies as data: platform, application and tenant schema: 2 JSON documents compile into immutable snapshots in Redis and L1 cache, evaluated deny-first and fail-closed (503 on indeterminate) by a typed AST engine written in pure Kotlin stdlib (zero Spring, Reactor or I/O dependencies). One coroutine pipeline serves WebFlux, Spring MVC and Spring Cloud Gateway; a control plane adds validation, simulation, live-traffic shadow testing and rollback, paired with dedicated TypeScript clients (@ahoo-wang/cosec-fetcher, @ahoo-wang/cosec-react).",
-      zh: "CoSec 8 将策略视为数据：平台、应用与租户的 schema: 2 JSON 文档编译为不可变快照存于 Redis 与本地 L1 缓存，由纯 Kotlin 标准库编写的类型化 AST 引擎（零 Spring、Reactor 与 I/O 依赖）按拒绝优先、故障闭环（不确定即返回 503）求值。单一协程管道贯通 WebFlux、Spring MVC 与 Spring Cloud Gateway；控制面提供校验、模拟、线上流量影子测试与回滚，并配套独立的 TypeScript 客户端（@ahoo-wang/cosec-fetcher、@ahoo-wang/cosec-react）。",
+      zh: "CoSec 8 将策略视为数据：平台、应用与租户的 schema: 2 JSON 文档编译为不可变快照存于 Redis 与本地 L1 缓存，由纯 Kotlin 标准库编写的类型化 AST 引擎（零 Spring、Reactor 与 I/O 依赖）按拒绝优先、故障关闭（不确定即返回 503）求值。单一协程管道贯通 WebFlux、Spring MVC 与 Spring Cloud Gateway；控制面提供校验、模拟、线上流量影子测试与回滚，并配套独立的 TypeScript 客户端（@ahoo-wang/cosec-fetcher、@ahoo-wang/cosec-react）。",
     },
     tradeoff: {
       en: "Compiled immutable snapshots and a typed AST deliberately trade away arbitrary runtime scripting (SpEL/OGNL) for bounded latency, static validation and fail-closed predictability; custom logic must be expressed as explicit, registered extensions.",
-      zh: "不可变编译快照与类型化 AST 刻意放弃任意运行时脚本（SpEL/OGNL），以换取可界定的延迟、静态校验与故障闭环的可预测性；定制逻辑必须通过显式注册的扩展来表达。",
+      zh: "不可变编译快照与类型化 AST 刻意放弃任意运行时脚本（SpEL/OGNL），以换取可界定的延迟、静态校验与故障关闭的可预测性；定制逻辑必须通过显式注册的扩展来表达。",
     },
     evidence: [
       { label: { en: "Architecture", zh: "架构" }, href: "https://cosec.ahoo.me/architecture/overview" },
